@@ -9,6 +9,8 @@
     "dev:backend": "node server.js",
     "dev:frontend": "vite",
     "dev": "concurrently \"node server.js\" \"vite --port 3457\"",
+    "proof": "node scripts/proof-openclaw-dashboard.cjs",
+    "smoke": "npm run proof",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -52,6 +54,6 @@
     "@vitejs/plugin-react": "4.7.0",
     "tailwindcss": "4.1.12",
     "typescript": "5.7.3",
-    "vite": "6.3.5"
+    "vite": "6.4.3"
   }
 }
