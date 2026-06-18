@@ -2,6 +2,8 @@
 
 > OpenClaw 工作流的監控與營運看板原型：任務、排程、設定與日誌一頁掌握。
 
+唯讀觀測介面，不會直接改寫你的本地 OpenClaw 工作區檔案或任務狀態。
+
 <div align="center">
 
 ![OpenClaw Dashboard Preview](https://raw.githubusercontent.com/altoslab447/openclaw-dashboard/main/public/preview.png)
@@ -41,11 +43,11 @@ cd openclaw-dashboard
 # 安裝依賴
 npm install
 
-# 啟動開發伺服器
+# 啟動開發伺服器（後端 3456 + 前端 3457）
 npm run dev
 ```
 
-打開瀏覽器訪問 **http://localhost:5173** (Vite 預設連接埠) 🚀
+打開瀏覽器訪問 **http://localhost:3457**。後端 API / WebSocket 預設運行在 **http://localhost:3456** 🚀
 
 ## 技術架構
 
@@ -69,6 +71,12 @@ npm run dev
 OPENCLAW_HOME=/custom/path/.openclaw PORT=3456 npm run dev
 ```
 
+## 唯讀邊界
+
+- Dashboard 會讀取本地 OpenClaw 檔案與日誌做展示。
+- 它不會主動寫回 `KANBAN.md`、`MEMORY.md`、`cron/jobs.json` 或其他工作區設定。
+- 若你要修改任務、排程或記憶，請回到原本的 OpenClaw / Hermes 工作流處理。
+
 ## 資料來源
 
 Dashboard 直接讀取你本地的 OpenClaw 檔案（唯讀）：
@@ -82,6 +90,10 @@ Dashboard 直接讀取你本地的 OpenClaw 檔案（唯讀）：
 | `openclaw.json` | 系統設定 |
 | `logs/gateway.log` | 即時日誌 |
 
+## 回報問題 / 功能建議
+
+- Bug report / feature request: <https://github.com/altoslab447/openclaw-dashboard/issues>
+
 ---
 
 <a name="english"></a>
@@ -90,7 +102,7 @@ Dashboard 直接讀取你本地的 OpenClaw 檔案（唯讀）：
 
 ### OpenClaw Mission Control 🦞
 
-A real-time dashboard prototype for monitoring OpenClaw workflows — featuring kanban boards, cron jobs, and live logs.
+A read-only dashboard prototype for monitoring OpenClaw workflows — featuring kanban boards, cron jobs, and live logs.
 
 ### Quick Start
 
@@ -99,7 +111,8 @@ git clone https://github.com/altoslab447/openclaw-dashboard.git
 cd openclaw-dashboard
 npm install
 npm run dev
-# Open http://localhost:5173
+# Open http://localhost:3457 (frontend)
+# API / WebSocket runs on http://localhost:3456
 ```
 
 ### Features
@@ -111,6 +124,16 @@ npm run dev
 - **Live Logs** — Terminal-style WebSocket log streaming
 - **Multilingual** — Native support for Traditional Chinese and English
 - **Modern UI** — Built with React, Tailwind CSS, and Framer Motion
+
+### Read-only Boundary
+
+- Reads local OpenClaw files and logs for visibility.
+- Does not write back to workspace/task state by itself.
+- Use your normal OpenClaw / Hermes workflow for mutations.
+
+### Get Help
+
+- Open an issue: <https://github.com/altoslab447/openclaw-dashboard/issues>
 
 ### Technology Stack
 
