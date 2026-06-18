@@ -72,7 +72,7 @@ npm run dev
 - **Animation**: Framer Motion
 - **Icons**: Lucide React
 - **Backend**: Express + WebSocket (Server-side parsing)
-- **Real-time**: Chokidar (File watching) + Socket.io
+- **Real-time**: Chokidar (File watching) + `ws`
 
 ## 配置環境變數
 
@@ -85,6 +85,14 @@ npm run dev
 # 自訂路徑範例
 OPENCLAW_HOME=/custom/path/.openclaw PORT=3456 npm run dev
 ```
+
+### 驗證唯讀 proof
+
+```bash
+npm run proof
+```
+
+`npm run proof` 會建立一個臨時 OpenClaw fixture，啟動 dashboard API，驗證 `/api/all` 能讀取 kanban、cron、config、skills、logs 與 stability，並確認不會寫回 fixture。
 
 ## 唯讀邊界
 
@@ -131,6 +139,7 @@ A read-only dashboard prototype for monitoring OpenClaw workflows — featuring 
 git clone https://github.com/altoslab447/openclaw-dashboard.git
 cd openclaw-dashboard
 npm install
+npm run proof
 npm run dev
 # Open http://localhost:3457 (frontend)
 # API / WebSocket runs on http://localhost:3456
