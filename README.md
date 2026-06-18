@@ -1,6 +1,6 @@
 # OpenClaw Mission Control (Dashboard)
 
-> OpenClaw 工作流的監控與營運看板原型：任務、排程、設定與日誌一頁掌握。
+> OpenClaw 工作流的唯讀監控與營運看板：把任務、排程、設定、技能與日誌集中成一個 operator view。
 
 唯讀觀測介面，不會直接改寫你的本地 OpenClaw 工作區檔案或任務狀態。
 
@@ -26,6 +26,16 @@
 - 🔄 **多國語言** — 支援繁體中文與英文切換 🌐
 - ✨ **現代 UI** — 採用 React + Tailwind CSS + Framer Motion 打造的高科技感介面
 
+## 適合誰使用
+
+- 正在本機運行 OpenClaw / AI agent workspace 的 operator
+- 需要快速檢查 `KANBAN.md`、`cron/jobs.json`、技能、設定與 gateway log 的維運者
+- 想用唯讀 dashboard 做 agent workflow QA / handoff / daily review 的 builder
+
+## 唯讀邊界
+
+這個 dashboard 預設只讀取本機 OpenClaw workspace 檔案，不會修改任務、排程、設定、記憶或日誌。它適合用來觀察與除錯；任何公開發布、排程修改、技能安裝或 agent action 都應走 OpenClaw/Hermes 自己的受控流程。
+
 ## 快速開始
 
 ### 前置需求
@@ -47,7 +57,12 @@ npm install
 npm run dev
 ```
 
-打開瀏覽器訪問 **http://localhost:3457**。後端 API / WebSocket 預設運行在 **http://localhost:3456** 🚀
+打開瀏覽器訪問 **http://localhost:3457**。
+
+`npm run dev` 會同時啟動：
+
+- backend/API/WebSocket server: `http://localhost:3456`
+- Vite frontend: `http://localhost:3457`
 
 ## 技術架構
 
@@ -90,9 +105,15 @@ Dashboard 直接讀取你本地的 OpenClaw 檔案（唯讀）：
 | `openclaw.json` | 系統設定 |
 | `logs/gateway.log` | 即時日誌 |
 
+## Demo proof
+
+- Preview screenshot: [`public/preview.png`](public/preview.png)
+- Hosted demo is intentionally not configured because this dashboard reads local workspace files. Use the local quick start above for the real operator view.
+
 ## 回報問題 / 功能建議
 
 - Bug report / feature request: <https://github.com/altoslab447/openclaw-dashboard/issues>
+- Parser compatibility notes, connector requests, and dashboard workflow suggestions are also welcome.
 
 ---
 
