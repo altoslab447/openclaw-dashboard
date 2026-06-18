@@ -2,6 +2,8 @@
 
 > OpenClaw 工作流的唯讀監控與營運看板：把任務、排程、設定、技能與日誌集中成一個 operator view。
 
+唯讀觀測介面，不會直接改寫你的本地 OpenClaw 工作區檔案或任務狀態。
+
 <div align="center">
 
 ![OpenClaw Dashboard Preview](https://raw.githubusercontent.com/altoslab447/openclaw-dashboard/main/public/preview.png)
@@ -51,7 +53,7 @@ cd openclaw-dashboard
 # 安裝依賴
 npm install
 
-# 啟動開發伺服器
+# 啟動開發伺服器（後端 3456 + 前端 3457）
 npm run dev
 ```
 
@@ -84,6 +86,12 @@ npm run dev
 OPENCLAW_HOME=/custom/path/.openclaw PORT=3456 npm run dev
 ```
 
+## 唯讀邊界
+
+- Dashboard 會讀取本地 OpenClaw 檔案與日誌做展示。
+- 它不會主動寫回 `KANBAN.md`、`MEMORY.md`、`cron/jobs.json` 或其他工作區設定。
+- 若你要修改任務、排程或記憶，請回到原本的 OpenClaw / Hermes 工作流處理。
+
 ## 資料來源
 
 Dashboard 直接讀取你本地的 OpenClaw 檔案（唯讀）：
@@ -102,9 +110,10 @@ Dashboard 直接讀取你本地的 OpenClaw 檔案（唯讀）：
 - Preview screenshot: [`public/preview.png`](public/preview.png)
 - Hosted demo is intentionally not configured because this dashboard reads local workspace files. Use the local quick start above for the real operator view.
 
-## Feedback
+## 回報問題 / 功能建議
 
-Open an issue for bugs, parser compatibility notes, connector requests, or dashboard workflow suggestions.
+- Bug report / feature request: <https://github.com/altoslab447/openclaw-dashboard/issues>
+- Parser compatibility notes, connector requests, and dashboard workflow suggestions are also welcome.
 
 ---
 
@@ -114,7 +123,7 @@ Open an issue for bugs, parser compatibility notes, connector requests, or dashb
 
 ### OpenClaw Mission Control 🦞
 
-A real-time dashboard prototype for monitoring OpenClaw workflows — featuring kanban boards, cron jobs, and live logs.
+A read-only dashboard prototype for monitoring OpenClaw workflows — featuring kanban boards, cron jobs, and live logs.
 
 ### Quick Start
 
@@ -123,7 +132,8 @@ git clone https://github.com/altoslab447/openclaw-dashboard.git
 cd openclaw-dashboard
 npm install
 npm run dev
-# Open http://localhost:3457
+# Open http://localhost:3457 (frontend)
+# API / WebSocket runs on http://localhost:3456
 ```
 
 ### Features
@@ -135,6 +145,16 @@ npm run dev
 - **Live Logs** — Terminal-style WebSocket log streaming
 - **Multilingual** — Native support for Traditional Chinese and English
 - **Modern UI** — Built with React, Tailwind CSS, and Framer Motion
+
+### Read-only Boundary
+
+- Reads local OpenClaw files and logs for visibility.
+- Does not write back to workspace/task state by itself.
+- Use your normal OpenClaw / Hermes workflow for mutations.
+
+### Get Help
+
+- Open an issue: <https://github.com/altoslab447/openclaw-dashboard/issues>
 
 ### Technology Stack
 
