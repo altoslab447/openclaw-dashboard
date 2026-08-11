@@ -15,14 +15,13 @@ export function AgentCard() {
   const name = identity?.name || session?.agentIdentity || t("agent.name");
   const vibe = identity?.vibe || t("agent.description");
   const emoji = identity?.emoji || "🦞";
+  const isOnline = !!session?.runtime;
   const acpStatus = session?.acpStatus || (isOnline ? "Active" : "-");
   const wallet = session?.walletAddress
     ? session.walletAddress.slice(0, 6) + "…" + session.walletAddress.slice(-4)
     : "-";
   const serviceItem = session?.serviceItem || "-";
   const coreSkillsCount = skills.length > 0 ? String(skills.length) : "-";
-
-  const isOnline = !!session?.runtime;
 
   // Build trait tags from coreTruths or fallback
   const traits: Array<{ label: string; accent?: boolean }> = identity?.coreTruths?.slice(0, 4).map((t, i) => ({

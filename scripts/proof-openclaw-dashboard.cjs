@@ -5,6 +5,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
+const WebSocket = require('ws');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openclaw-dashboard-proof-'));
 const workspace = path.join(root, 'workspace');
@@ -30,16 +31,16 @@ function hashDir(dir) {
   return hash.digest('hex');
 }
 
-function getJson(url) {
+function getJson(url, headers = {}) {
   return new Promise((resolve, reject) => {
-    const req = http.get(url, res => {
+    const req = http.get(url, { headers }, res => {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', chunk => { body += chunk; });
       res.on('end', () => {
         try {
           assert.strictEqual(res.statusCode, 200);
-          resolve(JSON.parse(body));
+          resolve({ body: JSON.parse(body), headers: res.headers });
         } catch (error) {
           reject(error);
         }
@@ -62,6 +63,52 @@ async function waitForApi(url) {
     }
   }
   throw lastError || new Error('API did not start');
+}
+
+function connectWebSocket(url, origin) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(url, { origin });
+    const timer = setTimeout(() => {
+      ws.terminate();
+      reject(new Error('WebSocket connection timeout'));
+    }, 5000);
+    ws.once('open', () => {
+      clearTimeout(timer);
+      resolve(ws);
+    });
+    ws.once('error', error => {
+      clearTimeout(timer);
+      reject(error);
+    });
+  });
+}
+
+function expectWebSocketRejected(url, origin) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(url, { origin });
+    const timer = setTimeout(() => {
+      ws.terminate();
+      reject(new Error('Untrusted WebSocket origin was not rejected in time'));
+    }, 5000);
+    ws.once('open', () => {
+      clearTimeout(timer);
+      ws.terminate();
+      reject(new Error('Untrusted WebSocket origin connected'));
+    });
+    ws.once('unexpected-response', (_request, response) => {
+      clearTimeout(timer);
+      response.resume();
+      try {
+        assert.strictEqual(response.statusCode, 403);
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+    ws.once('error', () => {
+      // The rejection is asserted through the HTTP upgrade response above.
+    });
+  });
 }
 
 write(path.join(root, 'openclaw.json'), JSON.stringify({
@@ -95,7 +142,7 @@ write(path.join(workspace, 'skills', 'daily-brief', 'SKILL.md'), '---\ndescripti
 const beforeHash = hashDir(root);
 const server = spawn(process.execPath, ['server.js'], {
   cwd: path.join(__dirname, '..'),
-  env: { ...process.env, OPENCLAW_HOME: root, PORT: port },
+  env: { ...process.env, OPENCLAW_HOME: root, PORT: port, HOST: '127.0.0.1' },
   stdio: ['ignore', 'pipe', 'pipe']
 });
 
@@ -104,7 +151,7 @@ server.stderr.on('data', chunk => { stderr += chunk.toString(); });
 
 (async () => {
   try {
-    const data = await waitForApi(`http://127.0.0.1:${port}/api/all`);
+    const { body: data } = await waitForApi(`http://127.0.0.1:${port}/api/all`);
     assert.strictEqual(data.kanban.active.length, 1);
     assert.strictEqual(data.kanban.completed[0].done, true);
     assert.strictEqual(data.cron[0].state.lastStatus, 'ok');
@@ -113,10 +160,37 @@ server.stderr.on('data', chunk => { stderr += chunk.toString(); });
     assert.strictEqual(data.stability.sections[0].title, 'Gates');
     assert.strictEqual(hashDir(root), beforeHash);
 
+    const untrustedOrigin = await getJson(
+      `http://127.0.0.1:${port}/api/all`,
+      { Origin: 'https://untrusted.example' }
+    );
+    assert.strictEqual(untrustedOrigin.headers['access-control-allow-origin'], undefined);
+
+    const localOrigin = await getJson(
+      `http://127.0.0.1:${port}/api/all`,
+      { Origin: 'http://localhost:3457' }
+    );
+    assert.strictEqual(localOrigin.headers['access-control-allow-origin'], 'http://localhost:3457');
+
+    const localWebSocket = await connectWebSocket(
+      `ws://127.0.0.1:${port}/ws`,
+      'http://localhost:3457'
+    );
+    localWebSocket.close();
+    await expectWebSocketRejected(
+      `ws://127.0.0.1:${port}/ws`,
+      'https://untrusted.example'
+    );
+
     console.log(JSON.stringify({
       status: 'pass',
       api: '/api/all',
       readOnly: true,
+      networkBoundary: {
+        host: '127.0.0.1',
+        untrustedCorsOriginRejected: true,
+        untrustedWebSocketOriginRejected: true
+      },
       counts: {
         active: data.kanban.active.length,
         backlog: data.kanban.backlog.length,

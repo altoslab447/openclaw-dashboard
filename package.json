@@ -1,7 +1,7 @@
 {
   "name": "openclaw-dashboard",
   "version": "2.0.0",
-  "description": "OpenClaw 任務指揮中心 — 即時監控你的 AI Agent 🦞",
+  "description": "Local, read-only operations dashboard for OpenClaw workspaces.",
   "main": "server.js",
   "type": "module",
   "scripts": {
@@ -11,6 +11,8 @@
     "dev": "concurrently \"node server.js\" \"vite --port 3457\"",
     "proof": "node scripts/proof-openclaw-dashboard.cjs",
     "smoke": "npm run proof",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run build && npm run proof",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -35,7 +37,6 @@
   "dependencies": {
     "chokidar": "^4.0.0",
     "clsx": "2.1.1",
-    "concurrently": "^9.1.0",
     "cors": "^2.8.5",
     "date-fns": "3.6.0",
     "express": "^4.21.0",
@@ -51,9 +52,19 @@
     "@tailwindcss/vite": "4.1.12",
     "@types/react": "18.3.1",
     "@types/react-dom": "18.3.1",
+    "concurrently": "^9.2.4",
     "@vitejs/plugin-react": "4.7.0",
     "tailwindcss": "4.1.12",
     "typescript": "5.7.3",
     "vite": "6.4.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "body-parser": "1.20.6",
+    "nanoid": "3.3.18",
+    "postcss": "8.5.26",
+    "tar": "7.5.22"
   }
 }

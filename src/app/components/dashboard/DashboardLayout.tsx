@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { Header } from "./Header";
 import { AgentCard } from "./AgentCard";
 
@@ -12,7 +12,7 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { useData } from "../../contexts/DataContext";
 import { cn } from "../../lib/utils";
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -20,7 +20,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: {
     y: 0,

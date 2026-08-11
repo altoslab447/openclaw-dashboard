@@ -45,7 +45,7 @@ export interface CronJob {
   id: string;
   name: string;
   enabled: boolean;
-  schedule: string;
+  schedule: string | { expr?: string; [key: string]: unknown };
   sessionTarget?: string;
   payload?: string;
   state: CronJobState;
@@ -145,7 +145,7 @@ function getApiBase() {
 function getWsUrl() {
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
   const host = window.location.host;
-  return `${proto}//${host}`;
+  return `${proto}//${host}/ws`;
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
