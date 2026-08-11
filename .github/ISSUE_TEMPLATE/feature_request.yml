@@ -1,0 +1,40 @@
+name: Feature proposal
+description: Propose a focused operator, parser, or dashboard improvement.
+title: "[Proposal]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Operator problem
+      description: What is difficult today, for whom, and how is it handled now?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe the result rather than only the proposed UI.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Data source or schema
+      description: Which OpenClaw file or event would support this? Use only redacted examples.
+  - type: dropdown
+    id: boundary
+    attributes:
+      label: Boundary impact
+      options:
+        - Read-only local behavior only
+        - Changes network exposure or origin handling
+        - Would require writing to OpenClaw data
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Suggested proof
+      description: How could a maintainer verify this works and does not regress the read-only boundary?

@@ -1,178 +1,106 @@
-# OpenClaw Mission Control (Dashboard)
+# OpenClaw Dashboard
 
-> OpenClaw 工作流的唯讀監控與營運看板：把任務、排程、設定、技能與日誌集中成一個 operator view。
+[![Quality gates](https://github.com/altoslab447/openclaw-dashboard/actions/workflows/proof.yml/badge.svg)](https://github.com/altoslab447/openclaw-dashboard/actions/workflows/proof.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-唯讀觀測介面，不會直接改寫你的本地 OpenClaw 工作區檔案或任務狀態。
+A local, read-only operations dashboard for OpenClaw workspaces. It turns task files, scheduled jobs, configuration, installed skills, and gateway logs into one operator view without writing back to the workspace.
 
-<div align="center">
+> 繁體中文摘要：這是一個在本機執行的 OpenClaw 唯讀監控看板。它集中顯示任務、排程、設定、技能與 gateway 日誌，不會改寫工作區資料。
 
-![OpenClaw Dashboard Preview](https://raw.githubusercontent.com/altoslab447/openclaw-dashboard/main/public/preview.png)
+![OpenClaw Dashboard preview](public/preview.png)
 
-**[English](#english)** · **[中文](#功能特色)**
+## Why this exists
 
-</div>
+OpenClaw operators often need to inspect several files and logs just to answer three questions: what is running, what changed, and what needs attention. This dashboard keeps those signals in one browser view while leaving mutations to the normal OpenClaw workflow.
 
----
+The project is useful for local operations checks, handoffs, and parser compatibility work. It is not a hosted control plane and does not execute agent actions.
 
-## 功能特色
+## What it shows
 
-- 🧾 **工作區概覽** — 顯示本地設定與基本狀態（唯讀）
-- 📋 **任務看板** — 即時解析 `KANBAN.md`，三欄式看板（進行中 / 規劃中 / 已完成）
-- 🛠 **已安裝技能** — 列出所有 Skills 及描述
-- ⏰ **排程任務** — 從 `cron/jobs.json` 讀取定時任務狀態（正常 / 錯誤 / 已停用）
-- ⚙️ **系統設定** — 模型配置、閘道器、頻道與插件一覽
-- 🧠 **記憶與計畫** — 時間軸與摘要（以本地檔案為準）
-- 📜 **即時日誌** — WebSocket 即時串流 Gateway 日誌，終端機風格顯示
-- 🔄 **多國語言** — 支援繁體中文與英文切換 🌐
-- ✨ **現代 UI** — 採用 React + Tailwind CSS + Framer Motion 打造的高科技感介面
+| View | Local source | Purpose |
+| --- | --- | --- |
+| Task board | `workspace/KANBAN.md` | Active, backlog, and completed work |
+| Agent context | `IDENTITY.md`, `SOUL.md`, `SESSION-STATE.md` | Available workspace metadata |
+| Skills | `workspace/skills/*/SKILL.md` | Installed skill names and descriptions |
+| Scheduled jobs | `cron/jobs.json` | Job state, schedule, and recent errors |
+| Configuration | `openclaw.json` | Models, gateway, channels, and plugins |
+| Memory and plans | `MEMORY.md`, `SOVEREIGN_PLAN.md`, `STABILITY.md` | Available operating context |
+| Live logs | `logs/gateway.log` | Recent lines plus WebSocket updates |
 
-## 適合誰使用
+Missing optional files render as empty states. OpenClaw installations with custom schemas may need parser updates; please include a redacted fixture when reporting a compatibility issue.
 
-- 正在本機運行 OpenClaw / AI agent workspace 的 operator
-- 需要快速檢查 `KANBAN.md`、`cron/jobs.json`、技能、設定與 gateway log 的維運者
-- 想用唯讀 dashboard 做 agent workflow QA / handoff / daily review 的 builder
+## Safety boundary
 
-## 唯讀邊界
+- The server reads local OpenClaw files and logs. It has no endpoints that write task, memory, schedule, configuration, or log files.
+- `npm run proof` hashes a temporary fixture before and after API reads to check that the fixture was not changed.
+- The server binds to `127.0.0.1` by default and rejects untrusted browser origins.
+- There is no built-in authentication or TLS. Do not expose the server directly to a public or untrusted network. See [SECURITY.md](SECURITY.md) before changing the bind address.
 
-這個 dashboard 預設只讀取本機 OpenClaw workspace 檔案，不會修改任務、排程、設定、記憶或日誌。它適合用來觀察與除錯；任何公開發布、排程修改、技能安裝或 agent action 都應走 OpenClaw/Hermes 自己的受控流程。
+## Quick start
 
-## 快速開始
+Requirements:
 
-### 前置需求
-
-- [Node.js](https://nodejs.org/) v18+
-- OpenClaw 執行環境已安裝並初始化（本機需存在 `~/.openclaw/` 或等效目錄）
-
-### 安裝與啟動
-
-```bash
-# 複製專案
-git clone https://github.com/altoslab447/openclaw-dashboard.git
-cd openclaw-dashboard
-
-# 安裝依賴
-npm install
-
-# 啟動開發伺服器（後端 3456 + 前端 3457）
-npm run dev
-```
-
-打開瀏覽器訪問 **http://localhost:3457**。
-
-`npm run dev` 會同時啟動：
-
-- backend/API/WebSocket server: `http://localhost:3456`
-- Vite frontend: `http://localhost:3457`
-
-## 技術架構
-
-本專案採用現代前端技術棧：
-
-- **Frontend**: React 18, Vite, Tailwind CSS
-- **Animation**: Framer Motion
-- **Icons**: Lucide React
-- **Backend**: Express + WebSocket (Server-side parsing)
-- **Real-time**: Chokidar (File watching) + `ws`
-
-## 配置環境變數
-
-| 變數 | 說明 | 預設值 |
-|---|---|---|
-| `OPENCLAW_HOME` | OpenClaw 資料目錄路徑 | `~/.openclaw` |
-| `PORT` | 伺服器連接埠 (API/Server) | `3456` |
-
-```bash
-# 自訂路徑範例
-OPENCLAW_HOME=/custom/path/.openclaw PORT=3456 npm run dev
-```
-
-### 驗證唯讀 proof
-
-```bash
-npm run proof
-```
-
-`npm run proof` 會建立一個臨時 OpenClaw fixture，啟動 dashboard API，驗證 `/api/all` 能讀取 kanban、cron、config、skills、logs 與 stability，並確認不會寫回 fixture。
-
-## 唯讀邊界
-
-- Dashboard 會讀取本地 OpenClaw 檔案與日誌做展示。
-- 它不會主動寫回 `KANBAN.md`、`MEMORY.md`、`cron/jobs.json` 或其他工作區設定。
-- 若你要修改任務、排程或記憶，請回到原本的 OpenClaw / Hermes 工作流處理。
-
-## 資料來源
-
-Dashboard 直接讀取你本地的 OpenClaw 檔案（唯讀）：
-
-| 檔案 | 用途 |
-|---|---|
-| `KANBAN.md` | 看板任務 |
-| `IDENTITY.md` / `SOUL.md` | 工作區 metadata（若存在） |
-| `MEMORY.md` | 工作記錄（若存在） |
-| `cron/jobs.json` | 排程任務 |
-| `openclaw.json` | 系統設定 |
-| `logs/gateway.log` | 即時日誌 |
-
-## Demo proof
-
-- Preview screenshot: [`public/preview.png`](public/preview.png)
-- Hosted demo is intentionally not configured because this dashboard reads local workspace files. Use the local quick start above for the real operator view.
-
-## 回報問題 / 功能建議
-
-- Bug report / feature request: <https://github.com/altoslab447/openclaw-dashboard/issues>
-- Parser compatibility notes, connector requests, and dashboard workflow suggestions are also welcome.
-
----
-
-<a name="english"></a>
-
-## English
-
-### OpenClaw Mission Control 🦞
-
-A read-only dashboard prototype for monitoring OpenClaw workflows — featuring kanban boards, cron jobs, and live logs.
-
-### Quick Start
+- Node.js 20 or newer
+- A local OpenClaw data directory at `~/.openclaw`, or an equivalent directory selected with `OPENCLAW_HOME`
 
 ```bash
 git clone https://github.com/altoslab447/openclaw-dashboard.git
 cd openclaw-dashboard
-npm install
+npm ci
 npm run proof
 npm run dev
-# Open http://localhost:3457 (frontend)
-# API / WebSocket runs on http://localhost:3456
 ```
 
-### Features
+Open <http://localhost:3457>. Development mode runs the API and WebSocket server on port `3456` and the Vite frontend on port `3457`.
 
-- **Workspace Overview** — Local configuration and basic status (read-only)
-- **Kanban Board** — Dynamic parsing of `KANBAN.md`
-- **Skill Analysis** — Real-time overview of installed capabilities
-- **Cron Jobs** — Monitor scheduled tasks and system reliability
-- **Live Logs** — Terminal-style WebSocket log streaming
-- **Multilingual** — Native support for Traditional Chinese and English
-- **Modern UI** — Built with React, Tailwind CSS, and Framer Motion
+To build and serve the production bundle locally:
 
-### Read-only Boundary
+```bash
+npm start
+# Open http://127.0.0.1:3456
+```
 
-- Reads local OpenClaw files and logs for visibility.
-- Does not write back to workspace/task state by itself.
-- Use your normal OpenClaw / Hermes workflow for mutations.
+## Configuration
 
-### Get Help
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `OPENCLAW_HOME` | `~/.openclaw` | OpenClaw data directory |
+| `PORT` | `3456` | API, WebSocket, and production UI port |
+| `HOST` | `127.0.0.1` | Bind address; non-loopback hosts require explicit opt-in |
+| `ALLOW_REMOTE` | unset | Must be `true` before a non-loopback bind is accepted |
+| `CORS_ORIGINS` | unset | Comma-separated additional browser origins; loopback origins are allowed automatically |
 
-- Open an issue: <https://github.com/altoslab447/openclaw-dashboard/issues>
+Example with a custom local fixture:
 
-### Technology Stack
+```bash
+OPENCLAW_HOME=/path/to/.openclaw PORT=3456 npm run dev
+```
 
-- **React 18 / Vite**
-- **Tailwind CSS**
-- **Framer Motion** (Smooth transitions & animations)
-- **Lucide Icons**
-- **Express / WebSocket** (Backend data provider)
+Remote use is intentionally not a one-variable switch. If an authenticated reverse proxy protects the service, set `HOST`, `ALLOW_REMOTE=true`, and the exact `CORS_ORIGINS`. The dashboard itself still provides no authentication.
 
-## 授權
+## Verification
 
-[MIT License](LICENSE) - Altos Lab
+```bash
+npm run typecheck  # TypeScript errors
+npm run build      # Production bundle
+npm run proof      # API contract, read-only fixture, and origin boundary
+npm run check      # Runs all three in order
+```
+
+GitHub Actions runs the same gates on pushes to `main` and on pull requests, followed by a high-severity dependency audit. A passing build alone is not treated as proof of the read-only boundary.
+
+## Architecture
+
+The Express server parses local files into JSON endpoints. Chokidar watches relevant files and broadcasts refresh events through WebSocket. The React client fetches `/api/all` and renders the operator views. The full data flow and trust boundary are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+There is no hosted demo because a real dashboard needs access to local OpenClaw data. The screenshot above is illustrative; the proof fixture is the reproducible functional example.
+
+## Contributing
+
+Bug reports, redacted compatibility fixtures, parser improvements, and focused UI fixes are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), use the issue templates, and run `npm run check` before opening a pull request.
+
+This is an early-stage project maintained in public. There is no published stability guarantee or release schedule yet; behavior on `main` is the current source of truth.
+
+## License
+
+[MIT](LICENSE) — Altos Lab and contributors.
