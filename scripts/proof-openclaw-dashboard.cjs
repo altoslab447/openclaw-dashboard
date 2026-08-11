@@ -206,5 +206,6 @@ server.stderr.on('data', chunk => { stderr += chunk.toString(); });
     process.exitCode = 1;
   } finally {
     server.kill('SIGTERM');
+    fs.rmSync(root, { recursive: true, force: true });
   }
 })();
