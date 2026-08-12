@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { Header } from "./Header";
 import { AgentCard } from "./AgentCard";
 
@@ -12,7 +12,7 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { useData } from "../../contexts/DataContext";
 import { cn } from "../../lib/utils";
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -20,7 +20,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: {
     y: 0,
@@ -177,9 +177,6 @@ export function DashboardLayout() {
         )}>
           <p>{t("footer.version")}</p>
           <p className="opacity-50 font-mono tracking-widest text-[10px]">{t("footer.credits")}</p>
-          <p className="font-mono text-[10px] opacity-40">
-            {t("footer.buildTime") || "Built"}: {__BUILD_TIME__}
-          </p>
         </footer>
       </motion.main>
     </div>

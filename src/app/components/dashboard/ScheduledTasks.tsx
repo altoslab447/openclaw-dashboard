@@ -42,6 +42,12 @@ function formatDate(iso: string | null) {
   }
 }
 
+function formatSchedule(schedule: CronJob["schedule"]) {
+  if (typeof schedule === "string") return schedule;
+  if (typeof schedule.expr === "string") return schedule.expr;
+  return JSON.stringify(schedule);
+}
+
 function TaskItem({ job }: { job: CronJob }) {
   const { t } = useLanguage();
   const { theme } = useTheme();
@@ -82,7 +88,7 @@ function TaskItem({ job }: { job: CronJob }) {
             "text-xs font-mono mt-0.5 truncate",
             theme === "dark" ? "text-slate-500" : "text-slate-400"
           )}>
-            {typeof job.schedule === 'string' ? job.schedule : job.schedule?.expr || JSON.stringify(job.schedule)}
+            {formatSchedule(job.schedule)}
             {job.sessionTarget && ` · ${job.sessionTarget}`}
           </p>
         </div>

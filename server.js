@@ -20,8 +20,37 @@ const {
 
 const app = express();
 const PORT = process.env.PORT || 3456;
+const HOST = process.env.HOST || '127.0.0.1';
 const OPENCLAW_DIR = getOpenClawDir();
 const WORKSPACE_DIR = getWorkspaceDirPath();
+
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+const configuredOrigins = new Set(
+    (process.env.CORS_ORIGINS || '')
+        .split(',')
+        .map(origin => origin.trim())
+        .filter(Boolean)
+);
+
+function isLoopbackOrigin(origin) {
+    try {
+        const hostname = new URL(origin).hostname;
+        return LOOPBACK_HOSTS.has(hostname) || hostname === '[::1]';
+    } catch {
+        return false;
+    }
+}
+
+function isAllowedOrigin(origin) {
+    return !origin || isLoopbackOrigin(origin) || configuredOrigins.has(origin);
+}
+
+if (!LOOPBACK_HOSTS.has(HOST) && process.env.ALLOW_REMOTE !== 'true') {
+    console.error(`\nRefusing to bind the dashboard to non-loopback host ${HOST}.`);
+    console.error('This service exposes local OpenClaw files and has no authentication.');
+    console.error('Set ALLOW_REMOTE=true only after adding an external access-control layer.\n');
+    process.exit(1);
+}
 
 // ===== 啟動檢查 =====
 if (!fs.existsSync(OPENCLAW_DIR)) {
@@ -34,7 +63,11 @@ if (!fs.existsSync(OPENCLAW_DIR)) {
 console.log(`📂 OpenClaw 目錄: ${OPENCLAW_DIR}`);
 console.log(`📂 工作區目錄: ${WORKSPACE_DIR}`);
 
-app.use(cors());
+app.use(cors({
+    origin(origin, callback) {
+        callback(null, isAllowedOrigin(origin));
+    }
+}));
 
 // Serve React build (dist/) with SPA fallback
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -91,7 +124,12 @@ if (DIST_EXISTS) {
 
 // ===== HTTP + WebSocket 伺服器 =====
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({
+    server,
+    verifyClient(info, done) {
+        done(isAllowedOrigin(info.origin), 403, 'Origin not allowed');
+    }
+});
 
 // 廣播給所有連線的客戶端
 function broadcast(type, data) {
@@ -192,10 +230,10 @@ if (fs.existsSync(WORKSPACE_DIR)) {
 }
 
 // ===== 啟動 =====
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
     console.log(`\n🦞 OpenClaw 任務指揮中心已啟動`);
-    console.log(`   🌐 http://localhost:${PORT}`);
-    console.log(`   📡 WebSocket ws://localhost:${PORT}`);
+    console.log(`   🌐 http://${HOST}:${PORT}`);
+    console.log(`   📡 WebSocket ws://${HOST}:${PORT}`);
     if (!DIST_EXISTS) {
         console.log(`\n   ⚠️  React build 尚未完成，執行 npm run build 生成前端。`);
         console.log(`   💡 開發模式: npm run dev (後端 3456 + 前端 3457)\n`);

@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a reproducible dashboard, parser, or compatibility problem.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Remove credentials, wallet data, personal notes, and unredacted logs before submitting.
+  - type: input
+    id: commit
+    attributes:
+      label: Dashboard version
+      description: Commit SHA or branch name.
+      placeholder: e.g. main at abc1234
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node.js version, browser, and relevant OpenClaw version or schema date.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Use a minimal redacted fixture where possible.
+      placeholder: |
+        1. Set OPENCLAW_HOME to ...
+        2. Run ...
+        3. Open ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted evidence
+      description: Add error output, a minimal fixture, or a screenshot. Do not paste secrets or private workspace data.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed secrets, personal data, wallet details, and unredacted logs.
+          required: true
+        - label: I checked whether the dashboard changed any OpenClaw source file.
+          required: true
