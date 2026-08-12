@@ -82,12 +82,12 @@ Remote use is intentionally not a one-variable switch. If an authenticated rever
 
 ```bash
 npm run typecheck  # TypeScript errors
-npm run build      # Production bundle
-npm run proof      # API contract, read-only fixture, and origin boundary
-npm run check      # Runs all three in order
+npm run build      # TypeScript check and production bundle
+npm run proof      # Runtime boundary proof and dependency audit
+npm run check      # Full local gate
 ```
 
-GitHub Actions runs the same gates on pushes to `main` and on pull requests, followed by a high-severity dependency audit. A passing build alone is not treated as proof of the read-only boundary.
+GitHub Actions runs `npm run build` and `npm run proof` on pushes to `main` and on pull requests. These scripts cover TypeScript, the production bundle, runtime boundaries, and a high-severity dependency audit. A passing bundle alone is not treated as proof of the read-only boundary.
 
 ## Architecture
 

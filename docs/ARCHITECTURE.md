@@ -52,4 +52,4 @@ Optional files are allowed to be absent. Parsers return empty objects, arrays, o
 
 ## Verification boundary
 
-`npm run typecheck` checks the React/TypeScript surface, `npm run build` checks production bundling, and `npm run proof` exercises the server against a temporary fixture. The proof covers the aggregate API, representative parsers, the read-only hash, and trusted versus untrusted CORS origins. It does not currently provide browser visual-regression coverage or a compatibility matrix across released OpenClaw versions.
+`npm run build` checks the React/TypeScript surface and production bundling. `npm run proof` exercises the server against a temporary fixture and runs a high-severity dependency audit. The runtime proof covers the aggregate API, representative parsers, the read-only hash, and trusted versus untrusted CORS and WebSocket origins. It does not currently provide browser visual-regression coverage or a compatibility matrix across released OpenClaw versions.

@@ -25,7 +25,7 @@ npm run check
 - Keep the change focused on one problem.
 - Explain the user-visible behavior and the read-only or network-security impact.
 - Add or update proof coverage when data parsing, API behavior, file watching, or origin handling changes.
-- Run `npm run check` and `npm audit --audit-level=high`.
+- Run `npm run check`; it includes the high-severity dependency audit.
 - Update README or architecture documentation when public behavior changes.
 - Include screenshots for visible UI changes, with sensitive data removed.
 

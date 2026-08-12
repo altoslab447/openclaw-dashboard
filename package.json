@@ -9,11 +9,13 @@
     "dev:backend": "node server.js",
     "dev:frontend": "vite",
     "dev": "concurrently \"node server.js\" \"vite --port 3457\"",
-    "proof": "node scripts/proof-openclaw-dashboard.cjs",
+    "proof:runtime": "node scripts/proof-openclaw-dashboard.cjs",
+    "proof": "npm run proof:runtime && npm audit --audit-level=high",
     "smoke": "npm run proof",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run build && npm run proof",
-    "build": "vite build",
+    "check": "npm run build && npm run proof",
+    "build:bundle": "vite build",
+    "build": "npm run typecheck && npm run build:bundle",
     "preview": "vite preview"
   },
   "keywords": [

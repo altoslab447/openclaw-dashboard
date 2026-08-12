@@ -16,7 +16,6 @@ What operator or contributor problem does this change address, and what observab
 - [ ] `npm run typecheck`
 - [ ] `npm run build`
 - [ ] `npm run proof`
-- [ ] `npm audit --audit-level=high`
 - [ ] UI evidence attached when the visible interface changed
 - [ ] Documentation updated when public behavior changed
 
